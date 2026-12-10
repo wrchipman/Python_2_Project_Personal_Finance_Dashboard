@@ -1,0 +1,13 @@
+feature/advanced-functions
+feature/modules-packages
+feature/oop-core
+feature/oop-advanced
+feature/error-handling-logging
+feature/professional-patterns
+feature/testing-quality
+feature/performance
+feature/final-assembly
+
+# 1. feature/oop-core changed: the commits on main were brought into it, and main did not move.
+# 2. Only the feature branch was pushed; main still has to receive the merge and be pushed itself.
+# 3. git merge --abort puts everything back, and git status shows a clean working tree.

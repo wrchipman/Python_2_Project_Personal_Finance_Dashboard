@@ -1,0 +1,3 @@
+- `record_visit`: the default list is built once, so names pile up across calls that don't pass a list.
+- `book_tour`: a parameter without a default follows one with a default, so Python raises SyntaxError as soon as the file is loaded.
+- `make_badge`: `**options` accepts any name, so a typo such as `sise="L"` is silently ignored and the size stays "M".

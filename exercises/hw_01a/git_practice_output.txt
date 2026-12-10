@@ -1,0 +1,130 @@
+# Output of git_practice.sh. Commit ids will differ on your machine.
++ mkdir branch-practice
++ cd branch-practice
++ git init
+Initialized empty Git repository in branch-practice/.git/
++ echo 'line one'
++ git add notes.txt
++ git commit -m 'Add notes'
+[master (root-commit) 6e0ddc7] Add notes
+ 1 file changed, 1 insertion(+)
+ create mode 100644 notes.txt
++ git branch -M main
++ git checkout -b feature/one
+Switched to a new branch 'feature/one'
++ echo 'line two'
++ git commit -am 'Add second line'
+[feature/one 012cb44] Add second line
+ 1 file changed, 1 insertion(+)
++ git checkout main
+Switched to branch 'main'
++ cat notes.txt
+line one
++ git checkout feature/one
+Switched to branch 'feature/one'
++ cat notes.txt
+line one
+line two
++ git checkout main
+Switched to branch 'main'
++ git merge feature/one
+Updating 6e0ddc7..012cb44
+Fast-forward
+ notes.txt | 1 +
+ 1 file changed, 1 insertion(+)
++ git branch -d feature/one
+Deleted branch feature/one (was 012cb44).
++ git branch
+* main
++ git checkout -b feature/two
+Switched to a new branch 'feature/two'
++ echo 'buy paper'
++ git add todo.txt
++ git commit -m 'Add todo'
+[feature/two c6f42bc] Add todo
+ 1 file changed, 1 insertion(+)
+ create mode 100644 todo.txt
++ git checkout main
+Switched to branch 'main'
++ echo 'line three'
++ git commit -am 'Add third line'
+[main c166cd7] Add third line
+ 1 file changed, 1 insertion(+)
++ git merge --no-edit feature/two
+Merge made by the 'ort' strategy.
+ todo.txt | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 todo.txt
++ git log --oneline --graph
+*   a5007e0 Merge branch 'feature/two'
+|\
+| * c6f42bc Add todo
+* | c166cd7 Add third line
+|/
+* 012cb44 Add second line
+* 6e0ddc7 Add notes
++ git branch -d feature/two
+Deleted branch feature/two (was c6f42bc).
++ git checkout -b feature/three
+Switched to a new branch 'feature/three'
++ sed -i '1s/.*/line one from feature three/' notes.txt
++ git commit -am 'Change first line on feature three'
+[feature/three db87eab] Change first line on feature three
+ 1 file changed, 1 insertion(+), 1 deletion(-)
++ git checkout main
+Switched to branch 'main'
++ sed -i '1s/.*/line one from main/' notes.txt
++ git commit -am 'Change first line on main'
+[main 615414c] Change first line on main
+ 1 file changed, 1 insertion(+), 1 deletion(-)
++ git merge feature/three
+Auto-merging notes.txt
+CONFLICT (content): Merge conflict in notes.txt
+Automatic merge failed; fix conflicts and then commit the result.
++ cat notes.txt
+<<<<<<< HEAD
+line one from main
+=======
+line one from feature three
+>>>>>>> feature/three
+line two
+line three
++ sed -i '/^<<<<<<< /d; /^=======$/,/^>>>>>>> /d' notes.txt
++ git add notes.txt
++ git commit --no-edit
+[main 07f578c] Merge branch 'feature/three'
++ git log --oneline --graph
+*   07f578c Merge branch 'feature/three'
+|\
+| * db87eab Change first line on feature three
+* | 615414c Change first line on main
+|/
+*   a5007e0 Merge branch 'feature/two'
+|\
+| * c6f42bc Add todo
+* | c166cd7 Add third line
+|/
+* 012cb44 Add second line
+* 6e0ddc7 Add notes
++ git branch -d feature/three
+Deleted branch feature/three (was db87eab).
++ git checkout -b feature/four
+Switched to a new branch 'feature/four'
++ sed -i '1s/.*/line one from feature four/' notes.txt
++ git commit -am 'Change first line on feature four'
+[feature/four 55460c4] Change first line on feature four
+ 1 file changed, 1 insertion(+), 1 deletion(-)
++ git checkout main
+Switched to branch 'main'
++ sed -i '1s/.*/another line one from main/' notes.txt
++ git commit -am 'Change first line on main again'
+[main 1fae221] Change first line on main again
+ 1 file changed, 1 insertion(+), 1 deletion(-)
++ git merge feature/four
+Auto-merging notes.txt
+CONFLICT (content): Merge conflict in notes.txt
+Automatic merge failed; fix conflicts and then commit the result.
++ git merge --abort
++ git status
+On branch main
+nothing to commit, working tree clean
