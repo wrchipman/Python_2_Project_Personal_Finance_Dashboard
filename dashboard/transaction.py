@@ -130,6 +130,17 @@ class Transaction:
             "description": self.description,
         }
 
+    def get_summary(self) -> dict:
+        """Return a dictionary summary of this transaction.
+
+        Returns:
+            A dictionary with all transaction fields plus a
+            "formatted_amount" key.
+        """
+        summary = self.to_dict()
+        summary["formatted_amount"] = Transaction.format_amount(self.amount)
+        return summary
+
     @classmethod
     def from_dict(cls, data: dict) -> "Transaction":
         """Construct a Transaction from a dictionary, validating at the boundary.
