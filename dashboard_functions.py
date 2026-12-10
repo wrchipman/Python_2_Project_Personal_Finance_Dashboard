@@ -14,19 +14,18 @@ from utils import log_to_list, timed, require_positive, retry, rate_limit, call_
 
 
 @log_to_list
-@timed
 @require_positive
-def add_transaction(amount: float, category: str) -> str:
+def add_transaction(amount: float, description: str) -> dict:
     """Stub: simulate adding a transaction.
 
     Args:
         amount: The transaction amount. Must be positive.
-        category: The transaction category.
+        description: A short description of the transaction.
 
     Returns:
-        A confirmation string describing the simulated transaction.
+        A dictionary holding the amount and description.
     """
-    return f"Added {category} transaction of {amount}"
+    return {"amount": amount, "description": description}
 
 
 @log_to_list
@@ -45,37 +44,36 @@ def load_transactions(filepath: str) -> list:
     return []
 
 
-@log_to_list
-@timed
 @retry(max_attempts=3)
-def save_transactions(transactions: list, filepath: str) -> bool:
+@log_to_list
+def save_transactions(filepath: str, data: list) -> int:
     """Stub: simulate saving transactions to a file.
 
     Args:
-        transactions: The list of transactions to save.
         filepath: The path to save to.
+        data: The list of transactions to save.
 
     Returns:
-        True on simulated success.
+        The number of items in data. No file is written.
     """
-    print(f"(stub) saving {len(transactions)} transactions to {filepath}")
-    return True
+    print(f"(stub) saving {len(data)} transactions to {filepath}")
+    return len(data)
 
 
 @log_to_list
-@timed
 @require_positive
-def apply_interest(balance: float, rate: float = 0.02) -> float:
-    """Stub: simulate applying interest to a balance.
+def apply_interest(account: dict, rate: float) -> float:
+    """Stub: simulate applying interest to an account.
 
     Args:
-        balance: The current balance. Must be positive.
-        rate: The interest rate to apply. Defaults to 0.02.
+        account: A dictionary with a "balance" key.
+        rate: The interest rate to apply. Must be positive.
 
     Returns:
-        The interest amount calculated.
+        The new balance.
     """
-    return round(balance * rate, 2)
+    account["balance"] += account["balance"] * rate
+    return account["balance"]
 
 
 @rate_limit(max_per_session=3)
@@ -93,10 +91,10 @@ def export_report(report_name: str) -> str:
 
 def main() -> None:
     """Run all dashboard_functions.py demonstration calls (audited __main__ guard)."""
-    print(add_transaction(150.00, "Groceries"))
+    print(add_transaction(150.00, "Weekly groceries"))
     print(load_transactions("data/transactions.csv"))
-    print(save_transactions([{"amount": 150.00}], "data/transactions.csv"))
-    print(apply_interest(1000.00))
+    print(save_transactions("data/transactions.csv", [{"amount": 150.00}]))
+    print(apply_interest({"balance": 1000.00}, 0.02))
 
     print("--- call_log contents ---")
     for entry in call_log:
@@ -104,9 +102,9 @@ def main() -> None:
 
     print("--- require_positive on negative amount ---")
     try:
-        add_transaction(-50.00, "Groceries")
+        add_transaction(-5, "Refund")
     except ValueError as e:
-        print(f"Caught expected error: {e}")
+        print(e)
 
     print("--- rate_limit test ---")
     for i in range(1, 5):
