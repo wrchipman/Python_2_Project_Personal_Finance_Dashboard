@@ -37,7 +37,7 @@ def get_logger(name: str) -> logging.Logger:
             "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
         )
         file_handler = RotatingFileHandler(
-            LOG_FILE, maxBytes=1_000_000, backupCount=3, encoding="utf-8"
+            LOG_FILE, maxBytes=500_000, backupCount=3, encoding="utf-8"
         )
         file_handler.setLevel(logging.DEBUG)
         file_handler.setFormatter(file_formatter)
