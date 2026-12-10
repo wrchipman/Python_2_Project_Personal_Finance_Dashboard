@@ -67,24 +67,19 @@ def normalize_descriptions(transactions: list[dict]) -> list[dict]:
     return list(map(clean, transactions))
 
 
-def make_threshold_alert(limit: float) -> Callable[[dict], str | None]:
-    """Create a function that flags transactions exceeding a limit.
+def make_threshold_alert(limit: float) -> Callable[[float], str | None]:
+    """Create a function that flags amounts exceeding a limit.
 
     Args:
         limit: The amount threshold that triggers an alert.
 
     Returns:
-        A function that accepts a transaction dictionary and returns
-        an alert string if transaction["amount"] exceeds limit, or
-        None otherwise.
+        A function that accepts an amount and returns an alert string
+        if the amount exceeds limit, or None otherwise.
     """
-    def check(transaction: dict) -> str | None:
-        if transaction["amount"] > limit:
-            return (
-                f"ALERT: {transaction.get('category', 'Unknown')} "
-                f"transaction of {transaction['amount']} exceeds "
-                f"threshold of {limit}"
-            )
+    def check(amount: float) -> str | None:
+        if amount > limit:
+            return f"ALERT: transaction of {amount} exceeds threshold of {limit}"
         return None
 
     return check
@@ -129,9 +124,9 @@ def main() -> None:
 
     alert_500 = make_threshold_alert(500)
     alert_1000 = make_threshold_alert(1000)
-    print(alert_500(sample_transactions[0]))
-    print(alert_500(sample_transactions[1]))
-    print(alert_1000(sample_transactions[3]))
+    print(alert_500(sample_transactions[0]["amount"]))
+    print(alert_500(sample_transactions[1]["amount"]))
+    print(alert_1000(sample_transactions[3]["amount"]))
 
     format_usd = make_formatter("$", 2)
     format_jpy = make_formatter("¥", 0)
