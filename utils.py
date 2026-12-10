@@ -18,6 +18,8 @@ import time
 from functools import wraps
 from typing import Callable
 
+from transaction_utils import make_formatter
+
 
 def format_currency(amount: float, symbol: str = "$") -> str:
     """Format a numeric amount as a currency string.
@@ -167,10 +169,7 @@ def make_currency_formatter(symbol: str, decimal_places: int) -> Callable[[float
         A function that accepts a numeric amount and returns it
         formatted with the given symbol and decimal places.
     """
-    def formatter(amount: float) -> str:
-        return f"{symbol}{amount:,.{decimal_places}f}"
-
-    return formatter
+    return make_formatter(symbol, decimal_places)
 
 
 format_usd = make_currency_formatter("$", 2)
