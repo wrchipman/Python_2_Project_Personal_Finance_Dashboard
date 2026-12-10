@@ -1,0 +1,22 @@
+Homework 6, Assignment 5: load order (python3 kitchen.py)
+
+As written (oven first):
+kitchen starting
+oven loading
+timer loading
+oven ready
+fridge loading
+fridge ready
+kitchen done
+
+With the two imports in kitchen.py swapped (fridge first):
+kitchen starting
+fridge loading
+timer loading
+fridge ready
+oven loading
+oven ready
+kitchen done
+
+timer loads once, under whichever of oven or fridge imports it first.
+The second import finds it in sys.modules and runs nothing.

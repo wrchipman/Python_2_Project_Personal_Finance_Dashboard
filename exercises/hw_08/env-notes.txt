@@ -1,0 +1,30 @@
+Homework 8, Assignment 2: env-notes.txt
+Python 3.10.12, Linux, run in a scratch folder named env-lab.
+Version numbers other than requests==2.31.0 depend on the day you install.
+
+1. Fresh venv, pip list:
+pip        22.0.2
+setuptools 59.6.0
+
+2. After pip install requests==2.31.0, pip installed five packages:
+certifi, charset-normalizer, idna, requests, urllib3
+Four of them were not asked for. They are requests' dependencies.
+
+3. pip show:
+requests 2.31.0, Requires: certifi, charset-normalizer, idna, urllib3
+urllib3 2.8.0, Required-by: requests
+Location for both: env-lab/venv/lib/python3.10/site-packages
+
+4. pip freeze:
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.21
+requests==2.31.0
+urllib3==2.8.0
+In pip list but not in freeze: pip and setuptools (only pip on Python 3.12+).
+
+5. After pip uninstall requests, certifi, charset-normalizer, idna and urllib3
+are still installed. pip does not remove dependencies.
+
+6. Outside the venv, pip list shows a different and much longer set (the
+system packages), and the venv's installs are not in it.
