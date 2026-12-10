@@ -5,8 +5,7 @@
 #   -> full import: dashboard (absolute import of the package)
 #
 # dashboard/__init__.py
-#   -> selective import: from dashboard.exceptions import DashboardError,
-#      ValidationError, AccountError, FileLoadError, FileSaveError
+#   -> selective import: from dashboard.exceptions import DashboardError
 #   -> selective import: from dashboard.account import Account
 #
 # dashboard/exceptions.py
