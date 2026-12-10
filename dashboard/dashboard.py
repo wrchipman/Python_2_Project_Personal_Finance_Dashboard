@@ -6,6 +6,7 @@ _prompt_add_category() closes the previous gap where Category had no
 CLI entry point despite being used since Lesson 17.
 """
 
+import math
 from datetime import date, datetime
 
 from dashboard.transaction import Transaction
@@ -133,8 +134,8 @@ class Dashboard:
                 print("Please enter a valid number.")
                 continue
             else:
-                if amount <= 0:
-                    print("Amount must be positive.")
+                if not math.isfinite(amount) or amount <= 0:
+                    print("Amount must be a positive, finite number.")
                     continue
                 return amount
 
