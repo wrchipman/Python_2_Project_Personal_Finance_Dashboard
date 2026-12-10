@@ -10,4 +10,5 @@ Not included: flashcards, written vocabulary sentences, environment setup,
 exercises based on the student's own code, and the project items (those are
 on the lesson branches).
 
-Covered so far: Homework 1a through 11.
+Covers Homework 1a through 21b. Homework 22 has no standalone exercises.
+flake8 was not available, so nothing here has been checked with it.

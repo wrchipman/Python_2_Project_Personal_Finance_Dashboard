@@ -1,0 +1,22 @@
+40000
+         400008 function calls in 0.158 seconds
+
+   Ordered by: cumulative time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.158    0.158 {built-in method builtins.exec}
+        1    0.000    0.000    0.158    0.158 inventory_report.py:1(<module>)
+        1    0.000    0.000    0.147    0.147 inventory_report.py:13(run_report)
+        1    0.039    0.039    0.147    0.147 inventory_report.py:5(build_labels)
+    80000    0.057    0.000    0.093    0.000 inventory_report.py:1(clean_name)
+    80000    0.013    0.000    0.013    0.000 {method 'replace' of 'str' objects}
+    80000    0.013    0.000    0.013    0.000 {method 'lower' of 'str' objects}
+    80000    0.011    0.000    0.011    0.000 {method 'strip' of 'str' objects}
+    40000    0.010    0.000    0.010    0.000 {method 'title' of 'str' objects}
+        1    0.010    0.010    0.010    0.010 inventory_report.py:18(<listcomp>)
+    40000    0.005    0.000    0.005    0.000 {method 'append' of 'list' objects}
+        1    0.000    0.000    0.000    0.000 {built-in method builtins.print}
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        1    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+
+

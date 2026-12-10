@@ -1,0 +1,12 @@
+Homework 21a, Assignment 3: reading the profile
+Numbers are from inventory_profile.txt. Timings differ on every machine and run.
+
+1. run_report: cumtime 0.147 s of a 0.158 s run, tottime 0.000 s. It is a
+caller (wrapper) row: the time belongs to what it calls, so it is not the
+hotspot.
+
+2. clean_name has the largest tottime, 0.057 s (build_labels is next at 0.039).
+
+3. ncalls for clean_name is 80000 and there are 40000 names. The count is double
+because build_labels calls it twice per name, once in the if test and once in
+the append. That is repeated work; call it once and keep the result.

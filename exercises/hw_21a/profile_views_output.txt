@@ -1,0 +1,41 @@
+40000
+Thu Dec 10 19:58:10 2026    inventory.prof
+
+         400008 function calls in 0.171 seconds
+
+   Ordered by: internal time
+   List reduced from 14 to 3 due to restriction <3>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    80000    0.060    0.000    0.101    0.000 inventory_report.py:1(clean_name)
+        1    0.043    0.043    0.161    0.161 inventory_report.py:5(build_labels)
+    80000    0.015    0.000    0.015    0.000 {method 'replace' of 'str' objects}
+
+
+Thu Dec 10 19:58:10 2026    inventory.prof
+
+         400008 function calls in 0.171 seconds
+
+   Ordered by: call count
+   List reduced from 14 to 3 due to restriction <3>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    80000    0.015    0.000    0.015    0.000 {method 'replace' of 'str' objects}
+    80000    0.014    0.000    0.014    0.000 {method 'lower' of 'str' objects}
+    80000    0.011    0.000    0.011    0.000 {method 'strip' of 'str' objects}
+
+
+Thu Dec 10 19:58:10 2026    inventory.prof
+
+         400008 function calls in 0.171 seconds
+
+   Ordered by: cumulative time
+   List reduced from 14 to 5 due to restriction <'inventory_report.py'>
+   List reduced from 5 to 3 due to restriction <3>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001    0.171    0.171 inventory_report.py:1(<module>)
+        1    0.000    0.000    0.161    0.161 inventory_report.py:13(run_report)
+        1    0.043    0.043    0.161    0.161 inventory_report.py:5(build_labels)
+
+

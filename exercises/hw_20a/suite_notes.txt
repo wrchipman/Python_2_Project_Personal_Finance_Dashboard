@@ -1,0 +1,22 @@
+Homework 20a, Assignment 3: three suites that run nothing
+Checked on Python 3.10.12.
+
+Suite 1
+Prints: Ran 0 tests, OK.
+Why: totals_test.py does not match the pattern test_*.py, so discovery never
+imports it.
+Fix: rename the file to test_totals.py.
+
+Suite 2
+Prints: Ran 0 tests, OK.
+Why: only methods whose names start with test_ are collected.
+Fix: rename the two methods so they start with test_.
+
+Suite 3
+Prints: ImportError: Start directory is not importable: 'tests'
+Why: from inside tests, "-s tests" points to tests/tests, which does not exist.
+The run never reaches the import line in the file.
+Fix: run the same command from the project root, which is also where the
+reports package can be imported from.
+
+On Python 3.12 and newer, suites 1 and 2 end with NO TESTS RAN instead of OK.

@@ -1,0 +1,24 @@
+Homework 20b, Assignment 2: four weak tests
+
+test_add_book
+Wrong: a count can never be below zero, so the assertion is always true.
+Misses: add() that stores nothing.
+Should assert: the count is exactly 1 after one add.
+
+test_add_blank_title
+Wrong: Exception matches any error, including ones caused by a bug.
+Misses: the blank-title check being removed while add() fails for an unrelated
+reason, such as a TypeError.
+Should assert: the specific exception the Shelf raises for a blank title.
+
+test_total_price
+Wrong: it compares floats exactly. 12.1 + 8.2 is 20.299999999999997, so a
+correct total_price() that adds the prices fails.
+Misses: a real pricing bug, because the test is already red and a new fault
+does not change what it reports.
+Should assert: the total is almost equal to 20.3.
+
+check_new_shelf_is_empty
+Wrong: the name does not start with test_, so it never runs.
+Misses: a new Shelf that starts with a book already on it.
+Should assert: the same thing, under a name that starts with test_.
