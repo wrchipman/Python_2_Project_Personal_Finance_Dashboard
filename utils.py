@@ -14,11 +14,13 @@ use a different contract (they raise ValidationError rather than
 returning a tuple).
 """
 
+import functools
 import time
-from functools import wraps
 from typing import Callable
 
 from transaction_utils import make_formatter
+
+call_log: list[dict] = []
 
 
 def format_currency(amount: float, symbol: str = "$") -> str:
@@ -217,23 +219,28 @@ format_date_col = make_column_formatter(12, "left")
 # Decorator library
 # ---------------------------------------------------------------------------
 
-call_log: list[str] = []
-
 
 def log_to_list(func: Callable) -> Callable:
-    """Decorator that appends a call record to the module-level call_log.
+    """Decorator that records the outcome of every call in call_log.
 
     Args:
         func: The function being decorated.
 
     Returns:
-        A wrapped version of func that logs its name and arguments to
-        call_log before executing, then returns func's normal result.
+        A wrapped version of func that appends one dictionary to
+        call_log per call and returns func's normal result. If func
+        raises, the record includes the error and the exception is
+        re-raised.
     """
-    @wraps(func)
+    @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        call_log.append(f"{func.__name__} called with args={args}, kwargs={kwargs}")
-        return func(*args, **kwargs)
+        try:
+            result = func(*args, **kwargs)
+        except Exception as e:
+            call_log.append({"function": func.__name__, "status": "error", "error": str(e)})
+            raise
+        call_log.append({"function": func.__name__, "status": "success"})
+        return result
 
     return wrapper
 
@@ -248,44 +255,44 @@ def timed(func: Callable) -> Callable:
         A wrapped version of func that prints its elapsed execution
         time in seconds, then returns func's normal result.
     """
-    @wraps(func)
+    @functools.wraps(func)
     def wrapper(*args, **kwargs):
         start = time.perf_counter()
         result = func(*args, **kwargs)
         elapsed = time.perf_counter() - start
-        print(f"{func.__name__} took {elapsed:.6f}s")
+        print(f"{func.__name__} completed in {elapsed:.4f}s")
         return result
 
     return wrapper
 
 
 def require_positive(func: Callable) -> Callable:
-    """Decorator that requires the first positional argument to be positive.
+    """Decorator that requires numeric positional arguments to be positive.
 
     Args:
-        func: The function being decorated. Its first positional
-            argument (after self, if any) is treated as an amount
-            that must be greater than zero.
+        func: The function being decorated.
 
     Returns:
-        A wrapped version of func that raises ValueError if the
-        checked argument is not a positive number, otherwise calls
-        func normally.
+        A wrapped version of func that checks every int or float
+        positional argument before calling func. Other types are
+        ignored.
 
     Raises:
-        ValueError: If the checked argument is not a positive number.
+        ValueError: If any numeric positional argument is zero or less.
     """
-    @wraps(func)
+    @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        amount = args[0] if args else kwargs.get("amount")
-        if not isinstance(amount, (int, float)) or isinstance(amount, bool) or amount <= 0:
-            raise ValueError(f"{func.__name__} requires a positive amount, got {amount!r}")
+        for value in args:
+            if isinstance(value, (int, float)) and value <= 0:
+                raise ValueError(
+                    f"{func.__name__} requires a positive numeric argument, got {value}"
+                )
         return func(*args, **kwargs)
 
     return wrapper
 
 
-def retry(max_attempts: int) -> Callable:
+def retry(max_attempts: int = 3) -> Callable:
     """Decorator factory that retries a function on exception.
 
     Args:
@@ -297,16 +304,15 @@ def retry(max_attempts: int) -> Callable:
         max_attempts times if it raises an exception.
     """
     def decorator(func: Callable) -> Callable:
-        @wraps(func)
+        @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            last_exception = None
             for attempt in range(1, max_attempts + 1):
                 try:
                     return func(*args, **kwargs)
-                except Exception as exc:
-                    last_exception = exc
-                    print(f"{func.__name__} attempt {attempt} failed: {exc}")
-            raise last_exception
+                except Exception as e:
+                    if attempt == max_attempts:
+                        raise
+                    print(f"Attempt {attempt} failed: {e}. Retrying...")
 
         return wrapper
 
@@ -331,13 +337,12 @@ def rate_limit(max_per_session: int) -> Callable:
     def decorator(func: Callable) -> Callable:
         list_counter = [0]
 
-        @wraps(func)
+        @functools.wraps(func)
         def wrapper(*args, **kwargs):
             list_counter[0] += 1
             if list_counter[0] > max_per_session:
                 raise RuntimeError(
-                    f"{func.__name__} exceeded rate limit of "
-                    f"{max_per_session} calls per session"
+                    f"{func.__name__} exceeded its limit of {max_per_session} calls"
                 )
             return func(*args, **kwargs)
 
