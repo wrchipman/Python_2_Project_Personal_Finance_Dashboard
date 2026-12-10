@@ -15,7 +15,7 @@ import csv
 import json
 import os
 
-from dashboard.exceptions import FileLoadError, FileSaveError
+from dashboard.exceptions import FileLoadError, FileSaveError, ValidationError
 from dashboard.account import Account
 from dashboard.credit_account import CreditAccount
 from dashboard.savings_account import SavingsAccount
@@ -131,7 +131,7 @@ def load_categories(filepath: str) -> list:
     else:
         try:
             categories = [Category.from_dict(record) for record in raw_data]
-        except (ValueError, KeyError, TypeError) as exc:
+        except (ValueError, KeyError, TypeError, ValidationError) as exc:
             logger.error(f"Categories file {filepath} is corrupted: {exc}")
             raise FileLoadError(f"Categories file {filepath} is corrupted") from exc
         logger.info(f"Loaded {len(categories)} categories from {filepath}")
