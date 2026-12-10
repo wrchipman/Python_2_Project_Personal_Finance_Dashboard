@@ -1,110 +1,94 @@
-"""Boundary validation functions for the Personal Finance Dashboard.
+"""Category domain class for the Personal Finance Dashboard.
 
-These functions validate untrusted string data at the points where it
-enters the application — CLI input and file loading. All four share
-the same contract: raise ValidationError on bad input, return clean,
-type-coerced data on success.
-
-These are distinct from the internal _validate_type/_validate_amount/
-_validate_date helpers inside Account and Transaction, which remain
-in place as a defensive backstop against direct, non-CLI misuse and
-still raise plain ValueError.
+Category is implemented as a frozen (immutable, hashable) dataclass
+rather than a BaseAccount subclass — it is a data-centric class, not
+an account type, and does not participate in the account hierarchy.
 """
 
-from datetime import date, datetime
+from dataclasses import dataclass, field, FrozenInstanceError
+from typing import ClassVar
 
 from dashboard.exceptions import ValidationError
-from dashboard.account import Account
 
 
-def validate_amount(raw: str) -> float:
-    """Validate and coerce a raw amount string.
+@dataclass(frozen=True)
+class Category:
+    """Represents a transaction category, such as "Groceries" or "Salary".
 
-    Args:
-        raw: The raw amount string to validate.
+    Attributes:
+        name: The category's display name, normalized to title case.
+        category_type: Either "income" or "expense".
 
-    Returns:
-        The clean, positive float amount.
-
-    Raises:
-        ValidationError: If raw cannot be converted to a float, is
-            not positive, or exceeds 1,000,000.
+    Class Attributes:
+        VALID_TYPES: The list of valid category_type values.
     """
-    stripped = raw.strip()
+
+    name: str
+    category_type: str
+    VALID_TYPES: ClassVar[list] = ["income", "expense"]
+
+    def __post_init__(self) -> None:
+        """Validate category_type and normalize name after initialization.
+
+        Raises:
+            ValidationError: If category_type is not in VALID_TYPES.
+        """
+        if self.category_type not in Category.VALID_TYPES:
+            # Changed from ValueError in Lesson 19: the CLI can now reach
+            # Category, and run() only catches DashboardError.
+            raise ValidationError(
+                f"category_type must be one of {Category.VALID_TYPES}, "
+                f"got {self.category_type!r}"
+            )
+        object.__setattr__(self, "name", self.name.strip().title())
+
+    def to_dict(self) -> dict:
+        """Serialize this category to a plain dictionary.
+
+        Returns:
+            A dictionary with keys "name" and "type".
+        """
+        return {"name": self.name, "type": self.category_type}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Category":
+        """Construct a Category from a dictionary.
+
+        Args:
+            data: A dictionary with keys "name" and "type".
+
+        Returns:
+            A new Category instance built from the dictionary.
+        """
+        return cls(name=data["name"], category_type=data["type"])
+
+    def is_income(self) -> bool:
+        """Check whether this category represents income.
+
+        Returns:
+            True if category_type is "income", False otherwise.
+        """
+        return self.category_type == "income"
+
+    def is_expense(self) -> bool:
+        """Check whether this category represents an expense.
+
+        Returns:
+            True if category_type is "expense", False otherwise.
+        """
+        return self.category_type == "expense"
+
+
+if __name__ == "__main__":
+    c1 = Category("groceries", "expense")
+    c2 = Category("Groceries", "expense")
+    print(c1 == c2)  # True — same normalized name and type
+
     try:
-        amount = float(stripped)
-    except ValueError as exc:
-        raise ValidationError(f"amount must be a number, got {raw!r}") from exc
+        c1.name = "Rent"
+    except FrozenInstanceError as e:
+        print(f"Caught expected error: {e}")
 
-    if amount <= 0:
-        raise ValidationError(f"amount must be positive, got {amount}")
-    if amount > 1_000_000:
-        raise ValidationError(f"amount cannot exceed 1,000,000, got {amount}")
-    return amount
-
-
-def validate_date(raw: str) -> date:
-    """Validate and parse a raw date string.
-
-    Args:
-        raw: The raw date string, expected in "%Y-%m-%d" format.
-
-    Returns:
-        The clean date object.
-
-    Raises:
-        ValidationError: If raw cannot be parsed as a "%Y-%m-%d"
-            date, or if the parsed date is in the future.
-    """
-    stripped = raw.strip()
-    try:
-        parsed = datetime.strptime(stripped, "%Y-%m-%d")
-    except ValueError as exc:
-        raise ValidationError(f"date must match format %Y-%m-%d, got {raw!r}") from exc
-
-    parsed_date = parsed.date()
-    if parsed_date > date.today():
-        raise ValidationError(f"date cannot be in the future, got {parsed_date}")
-    return parsed_date
-
-
-def validate_account_type(raw: str) -> str:
-    """Validate and normalize a raw account type string.
-
-    Args:
-        raw: The raw account type string.
-
-    Returns:
-        The normalized (stripped, lowercased) account type string.
-
-    Raises:
-        ValidationError: If the normalized string is not one of
-            Account.VALID_TYPES.
-    """
-    normalized = raw.strip().lower()
-    if normalized not in Account.VALID_TYPES:
-        raise ValidationError(
-            f"account_type must be one of {sorted(Account.VALID_TYPES)}, got {raw!r}"
-        )
-    return normalized
-
-
-def validate_category_name(raw: str) -> str:
-    """Validate and clean a raw category name string.
-
-    Args:
-        raw: The raw category name string.
-
-    Returns:
-        The stripped category name string.
-
-    Raises:
-        ValidationError: If the stripped name is empty or exceeds 50
-            characters.
-    """
-    stripped = raw.strip()
-    if not stripped:
-        raise ValidationError("category name cannot be empty")
-    if len(stripped) > 50:
-        raise ValidationError(f"category name cannot exceed 50 characters, got {len(stripped)}")
-    return stripped
+    category_totals = {c1: 0.0}
+    category_totals[c1] += 42.50
+    print(category_totals)
