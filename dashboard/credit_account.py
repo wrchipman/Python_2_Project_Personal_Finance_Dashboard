@@ -13,6 +13,9 @@ False, matching the Account update in Lesson 15.
 
 from dashboard.account import Account
 from dashboard.exceptions import ValidationError, AccountError
+from dashboard.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 class CreditAccount(Account):
@@ -103,12 +106,18 @@ class CreditAccount(Account):
                 -credit_limit.
         """
         if not isinstance(amount, (int, float)) or isinstance(amount, bool) or amount <= 0:
+            logger.warning(f"Charge rejected for {self.name}: invalid amount {amount!r}")
             raise ValidationError(f"charge amount must be a positive number, got {amount!r}")
         if self.balance - amount < -self.credit_limit:
+            logger.warning(
+                f"Charge rejected for {self.name}: credit limit exceeded "
+                f"(balance {self.balance}, limit {self.credit_limit}, requested {amount})"
+            )
             raise AccountError(
                 f"charge of {amount} would exceed credit limit of {self.credit_limit}"
             )
         self.balance = self.balance - amount
+        logger.info(f"Charged {amount} to {self.name}; new balance {self.balance}")
         return True
 
     def to_dict(self) -> dict:
