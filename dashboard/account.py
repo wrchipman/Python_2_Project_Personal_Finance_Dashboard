@@ -296,18 +296,18 @@ class Account(BaseAccount):
         return self.balance + other.balance
 
     def __radd__(self, other: object) -> float:
-        """Support sum() by handling the initial 0 + account case.
+        """Support sum() over a list of accounts of any length.
 
         Args:
-            other: The left-hand operand, expected to be 0 (as
-                supplied by sum()'s default start value).
+            other: The left-hand operand, a number such as sum()'s
+                starting 0 or a running total.
 
         Returns:
-            This account's balance if other == 0. Returns
-            NotImplemented otherwise.
+            other plus this account's balance if other is an int or
+            float. Returns NotImplemented otherwise.
         """
-        if other == 0:
-            return self.balance
+        if isinstance(other, (int, float)):
+            return other + self.balance
         return NotImplemented
 
     def __iadd__(self, amount: float) -> "Account":
