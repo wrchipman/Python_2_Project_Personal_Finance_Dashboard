@@ -8,13 +8,14 @@ from Category lookups rather than amount sign, since Transaction
 amounts have been positive-only by validated design since Lesson 10.
 """
 
+import math
 from datetime import datetime
 
 from dashboard.transaction import Transaction
 from dashboard.account import Account
 from dashboard.credit_account import CreditAccount
 from dashboard.savings_account import SavingsAccount
-from dashboard.exceptions import DashboardError, FileLoadError, FileSaveError, AccountError
+from dashboard.exceptions import DashboardError, FileLoadError, FileSaveError, AccountError, ValidationError
 from dashboard.persistence import (
     load_accounts,
     save_accounts,
@@ -123,8 +124,8 @@ class Dashboard:
                 print("Please enter a valid number.")
                 continue
             else:
-                if amount <= 0:
-                    print("Amount must be positive.")
+                if not math.isfinite(amount) or amount <= 0:
+                    print("Amount must be a positive, finite number.")
                     continue
                 return amount
 
@@ -158,8 +159,12 @@ class Dashboard:
             account = CreditAccount(name, balance)
         elif account_type == "savings":
             account = SavingsAccount(name, balance)
-        else:
+        elif account_type == "checking":
             account = Account(name, account_type, balance)
+        else:
+            raise ValidationError(
+                f"account type must be checking, savings, or credit, got {account_type!r}"
+            )
 
         self.add_account(account)
         print(f"Added: {account}")
