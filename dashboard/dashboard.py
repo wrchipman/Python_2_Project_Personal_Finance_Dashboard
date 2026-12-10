@@ -7,6 +7,7 @@ profiled and confirmed via cProfile), and now parses each date once
 per transaction, caching the (year, month) pair alongside it.
 """
 
+import math
 from datetime import date, datetime
 
 from dashboard.transaction import Transaction
@@ -134,8 +135,8 @@ class Dashboard:
                 print("Please enter a valid number.")
                 continue
             else:
-                if amount <= 0:
-                    print("Amount must be positive.")
+                if not math.isfinite(amount) or amount <= 0:
+                    print("Amount must be a positive, finite number.")
                     continue
                 return amount
 
