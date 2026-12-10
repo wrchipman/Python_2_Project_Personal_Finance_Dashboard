@@ -11,6 +11,7 @@ in place as a defensive backstop against direct, non-CLI misuse and
 still raise plain ValueError.
 """
 
+import math
 from datetime import date, datetime
 
 from dashboard.exceptions import ValidationError
@@ -36,7 +37,7 @@ def validate_amount(raw: str) -> float:
     except ValueError as exc:
         raise ValidationError(f"amount must be a number, got {raw!r}") from exc
 
-    if amount <= 0:
+    if math.isnan(amount) or amount <= 0:
         raise ValidationError(f"amount must be positive, got {amount}")
     if amount > 1_000_000:
         raise ValidationError(f"amount cannot exceed 1,000,000, got {amount}")
