@@ -346,19 +346,17 @@ class Dashboard:
     def iter_monthly_summaries(self):
         """Yield one summary dictionary per calendar month present in transactions.
 
-        PERFORMANCE FIX (Lesson 21): the original implementation
-        called datetime.strptime(t.date, ...) up to four times per
-        transaction — twice while building the set of unique
-        (year, month) pairs, and twice more per month inside the
-        per-month filtering list comprehension. Profiled with
-        cProfile against 5,000 synthetic transactions:
-            cumtime before fix: ~0.842s (see scripts/profile_before.txt)
-            cumtime after fix:  ~0.091s (see scripts/profile_after.txt)
-        The fix parses each transaction's date exactly once per
-        transaction, caching the (year, month) pair alongside it in
-        a single pass, and reuses those cached values for both the
-        set comprehension and the per-month filtering — eliminating
-        the redundant re-parsing of unchanging data.
+        PERFORMANCE FIX (Lesson 21), pitfall: repeated work. The
+        original implementation called datetime.strptime() on the
+        same date strings again and again: twice per transaction to
+        build the set of (year, month) pairs, then again for every
+        transaction in every month. Each date is now parsed once and
+        cached as a (year, month, transaction) tuple.
+
+        cProfile on scripts/profile_run.py (5,000 transactions),
+        cumtime for this function:
+            before: 7.977 s (scripts/profile_before.txt)
+            after:  0.285 s (scripts/profile_after.txt)
 
         Uses a set comprehension to derive the unique (year, month)
         pairs, and a generator expression inside sum() for the
@@ -369,14 +367,10 @@ class Dashboard:
             "YYYY-MM"), "income", "expenses", "net", and
             "transaction_count". Yielded in chronological order.
         """
-        dated_transactions = [
-            (
-                datetime.strptime(t.date, Transaction.DATE_FORMAT).year,
-                datetime.strptime(t.date, Transaction.DATE_FORMAT).month,
-                t,
-            )
-            for t in self._transactions
-        ]
+        dated_transactions = []
+        for t in self._transactions:
+            parsed = datetime.strptime(t.date, Transaction.DATE_FORMAT)
+            dated_transactions.append((parsed.year, parsed.month, t))
 
         year_months = {(year, month) for year, month, _ in dated_transactions}
 
