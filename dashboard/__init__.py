@@ -9,18 +9,8 @@ this module's exports lesson by lesson as they are built:
     - validators -> Lesson 19
 """
 
-from dashboard.exceptions import (
-    DashboardError,
-    ValidationError,
-    AccountError,
-    FileLoadError,
-    FileSaveError,
-)
+from dashboard.exceptions import DashboardError
 
 __all__ = [
     "DashboardError",
-    "ValidationError",
-    "AccountError",
-    "FileLoadError",
-    "FileSaveError",
 ]
